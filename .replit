@@ -1,0 +1,55 @@
+modules = ["nodejs-24"]
+
+[[artifacts]]
+id = "artifacts/api-server"
+
+[[artifacts]]
+id = "artifacts/mockup-sandbox"
+
+[deployment]
+router = "application"
+deploymentTarget = "autoscale"
+
+[deployment.postBuild]
+args = ["pnpm", "store", "prune"]
+env = { "CI" = "true" }
+
+[workflows]
+runButton = "Project"
+
+[[workflows.workflow]]
+name = "Project"
+mode = "parallel"
+author = "agent"
+
+[[workflows.workflow.tasks]]
+task = "workflow.run"
+args = "Digevito Bot"
+
+[[workflows.workflow]]
+name = "Digevito Bot"
+author = "agent"
+
+[[workflows.workflow.tasks]]
+task = "shell.exec"
+args = "pnpm --filter @workspace/digevito-bot run dev"
+
+[workflows.workflow.metadata]
+outputType = "console"
+
+[agent]
+stack = "PNPM_WORKSPACE"
+expertMode = true
+
+[postMerge]
+path = "scripts/post-merge.sh"
+timeoutMs = 20000
+
+[userenv]
+
+[userenv.shared]
+DISCORD_GUILD_ID = "1424186684320251975"
+DISCORD_SUPPORT_CHANNEL_ID = "1487175233529053315"
+DISCORD_MOD_ROLE_ID = "1486483938665959596"
+DISCORD_REPORT_CHANNEL_ID = "1487175466996465675"
+DISCORD_FORUM_CHANNEL_ID = "1487175707007258826"
